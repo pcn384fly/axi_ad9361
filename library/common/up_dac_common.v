@@ -121,15 +121,16 @@ module up_dac_common #(
   reg     [31:0]  up_scratch = 'd0;
   reg             up_dac_clk_enb_int = 'd0;
   reg             up_dac_clk_enb = 'd0;
-  reg             up_mmcm_resetn = 'd0;
-  reg             up_resetn = 'd0;
+  // Out of reset at power-up. datarate 3 is one sample every four clocks (2R2T).
+  reg             up_mmcm_resetn = 1'd1;
+  reg             up_resetn = 1'd1;
   reg             up_dac_sync = 'd0;
   reg      [4:0]  up_dac_num_lanes = 'd0;
   reg             up_dac_sdr_ddr_n = 'd0;
   reg             up_dac_par_type = 'd0;
   reg             up_dac_par_enb = 'd0;
   reg             up_dac_datafmt = 'd0;
-  reg     [15:0]  up_dac_datarate = 'd0;
+  reg     [15:0]  up_dac_datarate = 16'd3;
   reg             up_dac_frame = 'd0;
   reg             up_dac_clksel = CLK_EDGE_SEL;
   reg             up_status_unf = 'd0;
@@ -183,8 +184,8 @@ module up_dac_common #(
       up_scratch <= 'd0;
       up_dac_clk_enb_int <= 'd1;
       up_dac_clk_enb <= 'd0;
-      up_mmcm_resetn <= 'd0;
-      up_resetn <= 'd0;
+      up_mmcm_resetn <= 1'd1;
+      up_resetn <= 1'd1;
       up_dac_sync <= 'd0;
       up_dac_num_lanes <= 'd0;
       up_dac_sdr_ddr_n <= 'd0;
@@ -192,7 +193,7 @@ module up_dac_common #(
       up_dac_par_enb <= 'd0;
       up_dac_r1_mode <= 'd0;
       up_dac_datafmt <= 'd0;
-      up_dac_datarate <= 'd0;
+      up_dac_datarate <= 16'd3;
       up_dac_frame <= 'd0;
       up_dac_clksel <= CLK_EDGE_SEL;
       up_pps_irq_mask <= 1'b1;

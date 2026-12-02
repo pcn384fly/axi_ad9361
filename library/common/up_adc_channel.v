@@ -110,7 +110,7 @@ module up_adc_channel #(
   reg             up_adc_dfmt_type = 'd0;
   reg             up_adc_dfmt_enable = 'd0;
   reg             up_adc_pn_type = 'd0;
-  reg             up_adc_enable = 'd0;
+  reg             up_adc_enable = 1'd1;
   reg             up_adc_pn_err_int = 'd0;
   reg             up_adc_pn_oos_int = 'd0;
   reg             up_adc_or_int = 'd0;
@@ -256,7 +256,7 @@ module up_adc_channel #(
   always @(posedge up_clk) begin
     if (up_rstn == 0) begin
       up_adc_pn_type <= 'd0;
-      up_adc_enable <= 'd0;
+      up_adc_enable <= 1'd1;
       up_adc_pn_err_int <= 'd0;
       up_adc_pn_oos_int <= 'd0;
       up_adc_or_int <= 'd0;

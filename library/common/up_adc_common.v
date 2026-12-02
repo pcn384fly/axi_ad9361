@@ -125,8 +125,9 @@ module up_adc_common #(
   reg                 up_wack_int = 'd0;
   reg         [31:0]  up_scratch = 'd0;
   reg                 up_adc_clk_enb = 'd0;
-  reg                 up_mmcm_resetn = 'd0;
-  reg                 up_resetn = 'd0;
+  // Out of reset at power-up, so the RX path runs without an AXI write to 0x40.
+  reg                 up_mmcm_resetn = 1'd1;
+  reg                 up_resetn = 1'd1;
   reg                 up_adc_sync = 'd0;
   reg                 up_adc_sref_sync = 'd0;
   reg         [4:0]   up_adc_num_lanes = 'd0;
@@ -175,8 +176,8 @@ module up_adc_common #(
       up_wack_int <= 'd0;
       up_scratch <= 'd0;
       up_adc_clk_enb <= 'd0;
-      up_mmcm_resetn <= 'd0;
-      up_resetn <= 'd0;
+      up_mmcm_resetn <= 1'd1;
+      up_resetn <= 1'd1;
       up_adc_sync <= 'd0;
       up_adc_sref_sync <= 'd0;
       up_adc_num_lanes <= 'd0;

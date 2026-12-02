@@ -107,7 +107,8 @@ module up_dac_channel #(
   reg             up_dac_iqcor_enb = 'd0;
   reg             up_dac_lb_enb = 'd0;
   reg             up_dac_pn_enb = 'd0;
-  reg     [ 3:0]  up_dac_data_sel = 'd0;
+  // 2 selects the external dac_data_* port instead of the internal DDS.
+  reg     [ 3:0]  up_dac_data_sel = 4'h2;
   reg     [15:0]  up_dac_iqcor_coeff_1 = 'd0;
   reg     [15:0]  up_dac_iqcor_coeff_2 = 'd0;
   reg             up_usr_datatype_be_int = 'd0;
@@ -236,7 +237,7 @@ module up_dac_channel #(
     if (up_rstn == 0) begin
       up_dac_lb_enb <= 'd0;
       up_dac_pn_enb <= 'd0;
-      up_dac_data_sel <= 'd0;
+      up_dac_data_sel <= 4'h2;
     end else begin
       if ((up_wreq_s == 1'b1) && (up_waddr[3:0] == 4'h5)) begin
         up_dac_lb_enb <= up_wdata[1];
