@@ -190,6 +190,10 @@ static void *map_phys(int fd, uint32_t base)
     return p;
 }
 
+/* up_xfer_status ORs adc_pn_err over 64 adc_clk cycles, then synchronizes
+ * it onto up_clk. 1 ms covers that path whenever DATA_CLK is running. */
+#define PN_DRAIN_US 1000
+
 static void clear_pn_status(void)
 {
     int ch;
@@ -198,20 +202,78 @@ static void clear_pn_status(void)
         wr(axi, ADC_CH(ch) + 0x4u, 0x6);
 }
 
+/* A clear is ignored on a cycle where the transferred err/oos level is
+ * still 1. Wait for that level to fall, then clear again so the window
+ * does not inherit an error from the previous point. */
+static void clear_pn_status_settled(void)
+{
+    clear_pn_status();
+    usleep(PN_DRAIN_US);
+    clear_pn_status();
+}
+
+static void select_rx_pn(uint32_t ctrl)
+{
+    int ch;
+
+    for (ch = 0; ch < 4; ch++)
+        wr(axi, ADC_CH(ch), ctrl);
+}
+
+/* The loopback carries the FPGA PN. Selecting the device PN makes every
+ * channel mismatch, so oos sticks within a millisecond — but only if
+ * adc_pn_valid_in is pulsing. With valid held 0 the flags stay 0 and a
+ * clean status would otherwise be reported as aligned. */
+static int pn_monitor_live(void)
+{
+    int ch;
+    int live = 1;
+
+    clear_pn_status();
+    select_rx_pn(0x3u);
+    usleep(1000);
+    for (ch = 0; ch < 4; ch++) {
+        if ((rd(axi, ADC_CH(ch) + 0x4u) & 0x2u) == 0)
+            live = 0;
+    }
+    select_rx_pn(0x401u);
+    return live;
+}
+
 static int print_status(void)
 {
     uint32_t common = rd(axi, ADC_STATUS);
-    int ok = (common & 1u) != 0;
+    uint32_t oos[4];
+    uint32_t err[4];
+    int lock;
+    int ok;
     int ch;
 
-    printf("0x5C=0x%02x lock=%u |", common, common & 1u);
     for (ch = 0; ch < 4; ch++) {
         uint32_t s = rd(axi, ADC_CH(ch) + 0x4u);
-        uint32_t oos = (s >> 1) & 1u;
-        uint32_t err = (s >> 2) & 1u;
-        printf(" ch%d(%s) oos=%u err=%u |", ch, pn_name[ch], oos, err);
-        if (oos || err)
+        oos[ch] = (s >> 1) & 1u;
+        err[ch] = (s >> 2) & 1u;
+    }
+    /* A pulse just before this read is still in the 64-cycle OR window.
+     * The second sample is one drain later, so it has reached the sticky bit. */
+    usleep(PN_DRAIN_US);
+    lock = ((common & 1u) != 0) && ((rd(axi, ADC_STATUS) & 1u) != 0);
+    for (ch = 0; ch < 4; ch++) {
+        uint32_t s = rd(axi, ADC_CH(ch) + 0x4u);
+        oos[ch] |= (s >> 1) & 1u;
+        err[ch] |= (s >> 2) & 1u;
+    }
+
+    ok = lock;
+    printf("0x5C=0x%02x lock=%u |", common, lock);
+    for (ch = 0; ch < 4; ch++) {
+        printf(" ch%d(%s) oos=%u err=%u |", ch, pn_name[ch], oos[ch], err[ch]);
+        if (oos[ch] || err[ch])
             ok = 0;
+    }
+    if (ok && !pn_monitor_live()) {
+        ok = 0;
+        printf(" no adc_pn_valid_in |");
     }
     printf(" %s\n", ok ? "PASS" : "FAIL");
     return ok;
@@ -230,14 +292,30 @@ static int pn_aligned(void)
     return 1;
 }
 
-/* Settle after a delay change, clear the sticky flags, then require a
- * clean dwell window on all four channels. */
+/* An err pulse earlier than the first sample is visible in at least one of
+ * the two reads: either it has already stuck, or it sticks during the drain
+ * before the second read. */
+static int pn_window_clean(void)
+{
+    int clean = pn_aligned();
+
+    usleep(PN_DRAIN_US);
+    if (!pn_aligned())
+        clean = 0;
+    return clean;
+}
+
+/* Settle after a delay change, then require a clean dwell window. A window
+ * with oos and err both clear is a pass only when the monitors were actually
+ * comparing samples. pn_monitor_live() fails the point if valid stayed 0. */
 static int check_aligned(unsigned dwell_ms)
 {
     usleep(dwell_ms * 1000u);
-    clear_pn_status();
+    clear_pn_status_settled();
     usleep(dwell_ms * 1000u);
-    return pn_aligned();
+    if (!pn_window_clean())
+        return 0;
+    return pn_monitor_live();
 }
 
 static void print_table(FILE *out, uint32_t reg006, const uint8_t pass[256])
@@ -298,13 +376,14 @@ static void sweep_delays(uint32_t lo006, uint32_t hi006, unsigned dwell_ms)
             fprintf(log, "AD9361 TX->RX loopback sweep\n");
             fprintf(log, "0x006 0x%02x..0x%02x, 0x007 0x00..0xff, %u ms settle + %u ms check\n",
                     lo006, hi006, dwell_ms, dwell_ms);
-            fprintf(log, "P = frame locked and all four PN monitors clean\n");
+            fprintf(log, "P = frame locked, adc_pn_valid_in running, all four PN monitors clean\n");
             fflush(log);
         }
     }
 
     printf("sweep 0x006 0x%02x..0x%02x, 0x007 0x00..0xff, %u ms settle + %u ms check\n",
            lo006, hi006, dwell_ms, dwell_ms);
+    printf("P requires frame lock, adc_pn_valid_in running, and all four monitors clean\n");
     printf("start values 0x006=0x%02x 0x007=0x%02x\n", save006, save007);
 
     for (r6 = lo006; r6 <= hi006 && !stop_req; r6++) {
@@ -457,7 +536,7 @@ int main(int argc, char **argv)
     for (n = 0; !stop_req && (seconds <= 0 || n < seconds); n++) {
         printf("[%4ld s] ", n);
         print_status();
-        clear_pn_status();
+        clear_pn_status_settled();
         sleep(1);
     }
 

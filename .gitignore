@@ -1,0 +1,38 @@
+# Vivado / Xilinx generated output
+*.cache/
+*.gen/
+*.hw/
+*.runs/
+*.sim/
+*.ioplanning/
+.Xil/
+*.jou
+*.log
+*.str
+*.backup.jou
+*.backup.log
+hs_err_pid*.log
+usage_statistics_webtalk.*
+*.xsa
+*.dcp
+*.ltx
+*.pb
+*_sim_netlist.v
+*_sim_netlist.vhdl
+*_stub.v
+*_stub.vhdl
+
+# IP cache beside the project file. The .xci sources live under project_1.srcs.
+axi_ad9361_test/project_1/ip/
+
+# Compiled checkpoints and the generated PS summary
+axi_ad9361_test/project_1/inf_dcp/
+axi_ad9361_test/project_1/xlink_dcp/
+axi_ad9361_test/project_1/hdl/NONE/
+
+# Local backup copies
+*.ori
+
+# Board programs built by axi_ad9361_test/sw/Makefile
+axi_ad9361_test/sw/bist_loopback
+axi_ad9361_test/sw/bist_rx_tune
