@@ -36,3 +36,6 @@ axi_ad9361_test/project_1/hdl/NONE/
 # Board programs built by axi_ad9361_test/sw/Makefile
 axi_ad9361_test/sw/bist_loopback
 axi_ad9361_test/sw/bist_rx_tune
+
+# Project recreated by project_1/script/create_project.tcl
+axi_ad9361_test/build/
