@@ -105,6 +105,14 @@ module tb_apb_to_axi_lite;
   assign up_rack  = up_rack_r;
   assign up_rdata = up_rdata_r;
 
+
+  `ifdef FSDB
+  initial begin
+    $fsdbDumpfile("tb_apb_to_axi_lite.fsdb");
+    $fsdbDumpvars(0, tb_apb_to_axi_lite);
+  end
+`endif
+
   initial begin
     for (mi = 0; mi < 1024; mi = mi + 1)
       mem[mi] = 32'd0;

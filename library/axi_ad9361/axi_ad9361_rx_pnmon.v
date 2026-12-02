@@ -296,6 +296,31 @@ module axi_ad9361_rx_pnmon #(
     .adc_pn_oos (adc_pn_oos),
     .adc_pn_err (adc_pn_err));
 
+
+//===================================
+// fpga debug
+//===================================
+(* MARK_DEBUG="true" *)reg         d_adc_pn_valid_in;
+(* MARK_DEBUG="true" *)reg [23:0]  d_adc_pn_data_in ;
+(* MARK_DEBUG="true" *)reg [23:0]  d_adc_pn_data_pn ;
+
+(* MARK_DEBUG="true" *)reg [ 3:0]  d_adc_pnseq_sel;
+(* MARK_DEBUG="true" *)reg         d_adc_pn_oos   ;
+(* MARK_DEBUG="true" *)reg         d_adc_pn_err   ;
+
+always @(posedge adc_clk ) begin
+d_adc_pn_valid_in <= adc_pn_valid_in ;
+d_adc_pn_data_in  <= adc_pn_data_in  ;
+d_adc_pn_data_pn  <= adc_pn_data_pn  ;
+end
+
+always @(posedge adc_clk ) begin
+d_adc_pnseq_sel <= adc_pnseq_sel ;
+d_adc_pn_oos    <= adc_pn_oos    ;
+d_adc_pn_err    <= adc_pn_err    ;
+end
+
+
 endmodule
 
 // ***************************************************************************

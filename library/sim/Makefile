@@ -49,6 +49,12 @@ bist:
 	  -top tb_axi_ad9361_lvds_bist -o simv_bist -Mdir=csrc_bist -l comp_bist.log
 	./simv_bist -l sim_bist.log
 
+apb:
+	$(VCS) $(VCS_OPTS) $(DEF_OPTS) $(PLI_OPTS) \
+	  tb_apb_to_axi_lite.v -f $(FILELIST) \
+	  -top tb_apb_to_axi_lite -o simv_apb -Mdir=csrc_apb -l comp_apb.log
+	./simv_apb -l sim_apb.log
+
 verdi_sine:
 	verdi -sv tb_axi_ad9361_lvds_sine.v -f $(FILELIST) \
 	  -top tb_axi_ad9361_lvds_sine -ssf tb_axi_ad9361_lvds_sine.fsdb &
@@ -61,17 +67,9 @@ verdi_bist:
 	verdi -sv tb_axi_ad9361_lvds_bist.v -f $(FILELIST) \
 	  -top tb_axi_ad9361_lvds_bist -ssf tb_axi_ad9361_lvds_bist.fsdb &
 
-verdi_vcd_sine:
-	verdi -sv tb_axi_ad9361_lvds_sine.v -f $(FILELIST) \
-	  -top tb_axi_ad9361_lvds_sine -vcd tb_axi_ad9361_lvds_sine.vcd &
-
-verdi_vcd_prbs:
-	verdi -sv tb_axi_ad9361_lvds_prbs.v -f $(FILELIST) \
-	  -top tb_axi_ad9361_lvds_prbs -vcd tb_axi_ad9361_lvds_prbs.vcd &
-
-verdi_vcd_bist:
-	verdi -sv tb_axi_ad9361_lvds_bist.v -f $(FILELIST) \
-	  -top tb_axi_ad9361_lvds_bist -vcd tb_axi_ad9361_lvds_bist.vcd &
+verdi_apb:
+	verdi -sv tb_apb_to_axi_lite.v -f $(FILELIST) \
+	  -top tb_apb_to_axi_lite -ssf tb_apb_to_axi_lite.fsdb &
 
 clean:
 	rm -rf csrc csrc_sine csrc_prbs csrc_bist simv simv_sine simv_prbs simv_bist simv*.daidir \

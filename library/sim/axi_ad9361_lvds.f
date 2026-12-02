@@ -45,3 +45,5 @@ stubs/xilinx_lvds_sim.v
 ../xilinx/common/ad_data_out.v
 ../xilinx/common/ad_dcfilter.v
 ../xilinx/common/ad_mul.v
+
+apb_to_axi_lite.v

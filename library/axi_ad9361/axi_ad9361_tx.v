@@ -158,6 +158,7 @@ module axi_ad9361_tx #(
   wire    [ 5:0]  up_rack_s;
   wire    [31:0]  up_rdata_s[0:5];
 
+  wire            dac_sync;
   // master/slave
 
   assign dac_data_sync_s = (ID == 0) ? dac_sync_out : dac_sync_in;
@@ -437,6 +438,23 @@ module axi_ad9361_tx #(
     .up_raddr (up_raddr),
     .up_rdata (up_rdata_s[5]),
     .up_rack (up_rack_s[5]));
+
+//===================================
+// fpga debug
+//===================================
+(* MARK_DEBUG="true" *)reg     [ 11:0]  d_dac_data_0;
+(* MARK_DEBUG="true" *)reg     [ 11:0]  d_dac_data_1;
+(* MARK_DEBUG="true" *)reg     [ 11:0]  d_dac_data_2;
+(* MARK_DEBUG="true" *)reg     [ 11:0]  d_dac_data_3;
+
+always @(posedge dac_clk ) begin
+d_dac_data_3 <= dac_data_int_s[47:36];
+d_dac_data_2 <= dac_data_int_s[35:24];
+d_dac_data_1 <= dac_data_int_s[23:12];
+d_dac_data_0 <= dac_data_int_s[11:0] ;
+end
+
+
 
 endmodule
 

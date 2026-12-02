@@ -390,6 +390,17 @@ module axi_ad9361_tx_channel #(
     .up_rdata (up_rdata_s),
     .up_rack (up_rack_s));
 
+//===================================
+// fpga debug
+//===================================
+(* MARK_DEBUG="true" *)reg     [ 3:0]  d_dac_data_sel_s;
+
+always @(posedge dac_clk ) begin
+d_dac_data_sel_s <= dac_data_sel_s ;
+end
+
+
+
 endmodule
 
 // ***************************************************************************
