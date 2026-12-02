@@ -5,7 +5,6 @@
 #
 # The new project is written to <repo>/axi_ad9361_test/build/project_1.
 # That directory is generated output and is not part of the source tree.
-# The original project_1.xpr is left in place.
 
 set script_dir [file normalize [file dirname [info script]]]
 set proj_root  [file normalize [file join $script_dir .. ..]]

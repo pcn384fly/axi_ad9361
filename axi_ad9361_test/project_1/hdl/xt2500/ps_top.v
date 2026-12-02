@@ -1,23 +1,4 @@
 module ps_top (
-    output [31:00]     M06_AXI_0_araddr   ,
-    output [02:00]     M06_AXI_0_arprot   ,
-    input  [00:00]     M06_AXI_0_arready  ,
-    output [00:00]     M06_AXI_0_arvalid  ,
-    output [31:00]     M06_AXI_0_awaddr   ,
-    output [02:00]     M06_AXI_0_awprot   ,
-    input  [00:00]     M06_AXI_0_awready  ,
-    output [00:00]     M06_AXI_0_awvalid  ,
-    output [00:00]     M06_AXI_0_bready   ,
-    input  [01:00]     M06_AXI_0_bresp    ,
-    input  [00:00]     M06_AXI_0_bvalid   ,
-    input  [31:00]     M06_AXI_0_rdata    ,
-    output [00:00]     M06_AXI_0_rready   ,
-    input  [01:00]     M06_AXI_0_rresp    ,
-    input  [00:00]     M06_AXI_0_rvalid   ,
-    output [31:00]     M06_AXI_0_wdata    ,
-    input  [00:00]     M06_AXI_0_wready   ,
-    output [03:00]     M06_AXI_0_wstrb    ,
-    output [00:00]     M06_AXI_0_wvalid   ,
     output [31:00]   APB_M_0_paddr        ,
     output           APB_M_0_penable      ,
     input  [31:00]   APB_M_0_prdata       ,
@@ -26,6 +7,14 @@ module ps_top (
     input            APB_M_0_pslverr      ,
     output [31:00]   APB_M_0_pwdata       ,
     output           APB_M_0_pwrite       ,
+    output [31:00]   APB_M_1_paddr        ,
+    output           APB_M_1_penable      ,
+    input  [31:00]   APB_M_1_prdata       ,
+    input  [00:00]   APB_M_1_pready       ,
+    output [00:00]   APB_M_1_psel         ,
+    input  [00:00]   APB_M_1_pslverr      ,
+    output [31:00]   APB_M_1_pwdata       ,
+    output           APB_M_1_pwrite       ,
     output [12:00]   BRAM_PORTA_0_addr    ,
     output           BRAM_PORTA_0_clk     ,
     output [31:00]   BRAM_PORTA_0_din     ,
@@ -107,31 +96,31 @@ gpio_conv #(
     .io_dev_gpio   ( ps_emio )
 );
 
-wire  [01:00]   M06_AXI_0_arburst    ;
-wire  [03:00]   M06_AXI_0_arcache    ;
-wire  [11:00]   M06_AXI_0_arid       ;
-wire  [07:00]   M06_AXI_0_arlen      ;
-wire  [00:00]   M06_AXI_0_arlock     ;
-wire  [03:00]   M06_AXI_0_arqos      ;
-wire  [03:00]   M06_AXI_0_arregion   ;
-wire  [02:00]   M06_AXI_0_arsize     ;
-wire  [01:00]   M06_AXI_0_awburst    ;
-wire  [03:00]   M06_AXI_0_awcache    ;
-wire  [11:00]   M06_AXI_0_awid       ;
-wire  [07:00]   M06_AXI_0_awlen      ;
-wire  [00:00]   M06_AXI_0_awlock     ;
-wire  [03:00]   M06_AXI_0_awqos      ;
-wire  [03:00]   M06_AXI_0_awregion   ;
-wire  [02:00]   M06_AXI_0_awsize     ;
-wire  [11:00]   M06_AXI_0_bid        ;
-wire  [11:00]   M06_AXI_0_rid        ;
-wire  [00:00]   M06_AXI_0_rlast      ;
-wire  [00:00]   M06_AXI_0_wlast      ;
+// wire  [01:00]   M06_AXI_0_arburst    ;
+// wire  [03:00]   M06_AXI_0_arcache    ;
+// wire  [11:00]   M06_AXI_0_arid       ;
+// wire  [07:00]   M06_AXI_0_arlen      ;
+// wire  [00:00]   M06_AXI_0_arlock     ;
+// wire  [03:00]   M06_AXI_0_arqos      ;
+// wire  [03:00]   M06_AXI_0_arregion   ;
+// wire  [02:00]   M06_AXI_0_arsize     ;
+// wire  [01:00]   M06_AXI_0_awburst    ;
+// wire  [03:00]   M06_AXI_0_awcache    ;
+// wire  [11:00]   M06_AXI_0_awid       ;
+// wire  [07:00]   M06_AXI_0_awlen      ;
+// wire  [00:00]   M06_AXI_0_awlock     ;
+// wire  [03:00]   M06_AXI_0_awqos      ;
+// wire  [03:00]   M06_AXI_0_awregion   ;
+// wire  [02:00]   M06_AXI_0_awsize     ;
+// wire  [11:00]   M06_AXI_0_bid        ;
+// wire  [11:00]   M06_AXI_0_rid        ;
+// wire  [00:00]   M06_AXI_0_rlast      ;
+// wire  [00:00]   M06_AXI_0_wlast      ;
 
-assign M06_AXI_0_bid   = 12'd0 ;
-assign M06_AXI_0_rid   = 12'd0 ;
-assign M06_AXI_0_rlast = 1'b1  ;
-assign M06_AXI_0_wlast = 1'b1  ;
+// assign M06_AXI_0_bid   = M06_AXI_0_awid ;
+// assign M06_AXI_0_rid   = M06_AXI_0_arid ;
+// assign M06_AXI_0_rlast = 1'b1  ;
+
 
 design_1 u_design_1 (
     .APB_M_0_paddr          ( APB_M_0_paddr        ) ,
@@ -142,6 +131,14 @@ design_1 u_design_1 (
     .APB_M_0_pslverr        ( APB_M_0_pslverr      ) ,
     .APB_M_0_pwdata         ( APB_M_0_pwdata       ) ,
     .APB_M_0_pwrite         ( APB_M_0_pwrite       ) ,
+    .APB_M_1_paddr          ( APB_M_1_paddr        ) ,
+    .APB_M_1_penable        ( APB_M_1_penable      ) ,
+    .APB_M_1_prdata         ( APB_M_1_prdata       ) ,
+    .APB_M_1_pready         ( APB_M_1_pready       ) ,
+    .APB_M_1_psel           ( APB_M_1_psel         ) ,
+    .APB_M_1_pslverr        ( APB_M_1_pslverr      ) ,
+    .APB_M_1_pwdata         ( APB_M_1_pwdata       ) ,
+    .APB_M_1_pwrite         ( APB_M_1_pwrite       ) ,
     .BRAM_PORTA_0_addr      ( BRAM_PORTA_0_addr    ) ,
     .BRAM_PORTA_0_clk       ( BRAM_PORTA_0_clk     ) ,
     .BRAM_PORTA_0_din       ( BRAM_PORTA_0_din     ) ,
@@ -175,45 +172,6 @@ design_1 u_design_1 (
     .GPIO_0_0_tri_i         ( GPIO_0_0_tri_i       ) ,
     .GPIO_0_0_tri_o         ( GPIO_0_0_tri_o       ) ,
     .GPIO_0_0_tri_t         ( GPIO_0_0_tri_t       ) ,
-    .M06_AXI_0_araddr       ( M06_AXI_0_araddr     ) ,
-    .M06_AXI_0_arburst      ( M06_AXI_0_arburst    ) ,
-    .M06_AXI_0_arcache      ( M06_AXI_0_arcache    ) ,
-    .M06_AXI_0_arid         ( M06_AXI_0_arid       ) ,
-    .M06_AXI_0_arlen        ( M06_AXI_0_arlen      ) ,
-    .M06_AXI_0_arlock       ( M06_AXI_0_arlock     ) ,
-    .M06_AXI_0_arprot       ( M06_AXI_0_arprot     ) ,
-    .M06_AXI_0_arqos        ( M06_AXI_0_arqos      ) ,
-    .M06_AXI_0_arready      ( M06_AXI_0_arready    ) ,
-    .M06_AXI_0_arregion     ( M06_AXI_0_arregion   ) ,
-    .M06_AXI_0_arsize       ( M06_AXI_0_arsize     ) ,
-    .M06_AXI_0_arvalid      ( M06_AXI_0_arvalid    ) ,
-    .M06_AXI_0_awaddr       ( M06_AXI_0_awaddr     ) ,
-    .M06_AXI_0_awburst      ( M06_AXI_0_awburst    ) ,
-    .M06_AXI_0_awcache      ( M06_AXI_0_awcache    ) ,
-    .M06_AXI_0_awid         ( M06_AXI_0_awid       ) ,
-    .M06_AXI_0_awlen        ( M06_AXI_0_awlen      ) ,
-    .M06_AXI_0_awlock       ( M06_AXI_0_awlock     ) ,
-    .M06_AXI_0_awprot       ( M06_AXI_0_awprot     ) ,
-    .M06_AXI_0_awqos        ( M06_AXI_0_awqos      ) ,
-    .M06_AXI_0_awready      ( M06_AXI_0_awready    ) ,
-    .M06_AXI_0_awregion     ( M06_AXI_0_awregion   ) ,
-    .M06_AXI_0_awsize       ( M06_AXI_0_awsize     ) ,
-    .M06_AXI_0_awvalid      ( M06_AXI_0_awvalid    ) ,
-    .M06_AXI_0_bid          ( M06_AXI_0_bid        ) ,
-    .M06_AXI_0_bready       ( M06_AXI_0_bready     ) ,
-    .M06_AXI_0_bresp        ( M06_AXI_0_bresp      ) ,
-    .M06_AXI_0_bvalid       ( M06_AXI_0_bvalid     ) ,
-    .M06_AXI_0_rdata        ( M06_AXI_0_rdata      ) ,
-    .M06_AXI_0_rid          ( M06_AXI_0_rid        ) ,
-    .M06_AXI_0_rlast        ( M06_AXI_0_rlast      ) ,
-    .M06_AXI_0_rready       ( M06_AXI_0_rready     ) ,
-    .M06_AXI_0_rresp        ( M06_AXI_0_rresp      ) ,
-    .M06_AXI_0_rvalid       ( M06_AXI_0_rvalid     ) ,
-    .M06_AXI_0_wdata        ( M06_AXI_0_wdata      ) ,
-    .M06_AXI_0_wlast        ( M06_AXI_0_wlast      ) ,
-    .M06_AXI_0_wready       ( M06_AXI_0_wready     ) ,
-    .M06_AXI_0_wstrb        ( M06_AXI_0_wstrb      ) ,
-    .M06_AXI_0_wvalid       ( M06_AXI_0_wvalid     ) ,
     .M_AXIS_MM2S_0_tdata    ( M_AXIS_MM2S_0_tdata  ) ,
     .M_AXIS_MM2S_0_tkeep    ( M_AXIS_MM2S_0_tkeep  ) ,
     .M_AXIS_MM2S_0_tlast    ( M_AXIS_MM2S_0_tlast  ) ,

@@ -129,6 +129,15 @@ wire             APB_M_0_psel       ;
 wire             APB_M_0_pslverr    ;
 wire [31:00]     APB_M_0_pwdata     ;
 wire             APB_M_0_pwrite     ;
+
+wire [31:00]     APB_M_1_paddr      ;
+wire             APB_M_1_penable    ;
+wire [31:00]     APB_M_1_prdata     ;
+wire [00:00]     APB_M_1_pready     ;
+wire [00:00]     APB_M_1_psel       ;
+wire [00:00]     APB_M_1_pslverr    ;
+wire [31:00]     APB_M_1_pwdata     ;
+wire             APB_M_1_pwrite     ;
     
 wire [12:00]     BRAM_PORTA_addr    ;
 wire             BRAM_PORTA_clk     ;
@@ -543,46 +552,7 @@ apb_arbit u_apb_arbit (
     .led_yellow_apb      ( led_yellow_apb    )        
 );
 
-wire  [31:00]     M06_AXI_0_araddr   ;
-wire  [02:00]     M06_AXI_0_arprot   ;
-wire  [00:00]     M06_AXI_0_arready  ;
-wire  [00:00]     M06_AXI_0_arvalid  ;
-wire  [31:00]     M06_AXI_0_awaddr   ;
-wire  [02:00]     M06_AXI_0_awprot   ;
-wire  [00:00]     M06_AXI_0_awready  ;
-wire  [00:00]     M06_AXI_0_awvalid  ;
-wire  [00:00]     M06_AXI_0_bready   ;
-wire  [01:00]     M06_AXI_0_bresp    ;
-wire  [00:00]     M06_AXI_0_bvalid   ;
-wire  [31:00]     M06_AXI_0_rdata    ;
-wire  [00:00]     M06_AXI_0_rready   ;
-wire  [01:00]     M06_AXI_0_rresp    ;
-wire  [00:00]     M06_AXI_0_rvalid   ;
-wire  [31:00]     M06_AXI_0_wdata    ;
-wire  [00:00]     M06_AXI_0_wready   ;
-wire  [03:00]     M06_AXI_0_wstrb    ;
-wire  [00:00]     M06_AXI_0_wvalid   ;
-
 ps_top u_ps_top (
-    .M06_AXI_0_araddr        ( M06_AXI_0_araddr  ) ,
-    .M06_AXI_0_arprot        ( M06_AXI_0_arprot  ) ,
-    .M06_AXI_0_arready       ( M06_AXI_0_arready ) ,
-    .M06_AXI_0_arvalid       ( M06_AXI_0_arvalid ) ,
-    .M06_AXI_0_awaddr        ( M06_AXI_0_awaddr  ) ,
-    .M06_AXI_0_awprot        ( M06_AXI_0_awprot  ) ,
-    .M06_AXI_0_awready       ( M06_AXI_0_awready ) ,
-    .M06_AXI_0_awvalid       ( M06_AXI_0_awvalid ) ,
-    .M06_AXI_0_bready        ( M06_AXI_0_bready  ) ,
-    .M06_AXI_0_bresp         ( M06_AXI_0_bresp   ) ,
-    .M06_AXI_0_bvalid        ( M06_AXI_0_bvalid  ) ,
-    .M06_AXI_0_rdata         ( M06_AXI_0_rdata   ) ,
-    .M06_AXI_0_rready        ( M06_AXI_0_rready  ) ,
-    .M06_AXI_0_rresp         ( M06_AXI_0_rresp   ) ,
-    .M06_AXI_0_rvalid        ( M06_AXI_0_rvalid  ) ,
-    .M06_AXI_0_wdata         ( M06_AXI_0_wdata   ) ,
-    .M06_AXI_0_wready        ( M06_AXI_0_wready  ) ,
-    .M06_AXI_0_wstrb         ( M06_AXI_0_wstrb   ) ,
-    .M06_AXI_0_wvalid        ( M06_AXI_0_wvalid  ) ,
     .APB_M_0_paddr           ( APB_M_0_paddr     ) ,
     .APB_M_0_penable         ( APB_M_0_penable   ) ,
     .APB_M_0_prdata          ( APB_M_0_prdata    ) ,
@@ -591,6 +561,14 @@ ps_top u_ps_top (
     .APB_M_0_pslverr         ( APB_M_0_pslverr   ) ,
     .APB_M_0_pwdata          ( APB_M_0_pwdata    ) ,
     .APB_M_0_pwrite          ( APB_M_0_pwrite    ) ,
+    .APB_M_1_paddr           ( APB_M_1_paddr     ) ,
+    .APB_M_1_penable         ( APB_M_1_penable   ) ,
+    .APB_M_1_prdata          ( APB_M_1_prdata    ) ,
+    .APB_M_1_pready          ( APB_M_1_pready    ) ,
+    .APB_M_1_psel            ( APB_M_1_psel      ) ,
+    .APB_M_1_pslverr         ( APB_M_1_pslverr   ) ,
+    .APB_M_1_pwdata          ( APB_M_1_pwdata    ) ,
+    .APB_M_1_pwrite          ( APB_M_1_pwrite    ) ,
     .BRAM_PORTA_0_addr       ( BRAM_PORTA_addr   ) ,
     .BRAM_PORTA_0_clk        ( BRAM_PORTA_clk    ) ,
     .BRAM_PORTA_0_din        ( BRAM_PORTA_din    ) ,
@@ -638,6 +616,47 @@ ps_top u_ps_top (
     .uio_int1                ( uio_int_1         ) ,  //interrupt 
     .uio_int2                ( uio_int_2         ) ,  //interrupt 
     .io_PL_LED               ( TDD_SYNC_F        ) 
+);
+
+wire          ad_axi_awvalid, ad_axi_awready, ad_axi_wvalid,  ad_axi_wready;
+wire          ad_axi_bvalid,  ad_axi_bready,  ad_axi_arvalid, ad_axi_arready;
+wire          ad_axi_rvalid,  ad_axi_rready;
+wire [15:00]  ad_axi_awaddr,  ad_axi_araddr;
+wire [02:00]  ad_axi_awprot,  ad_axi_arprot;
+wire [31:00]  ad_axi_wdata,   ad_axi_rdata;
+wire [03:00]  ad_axi_wstrb;
+wire [01:00]  ad_axi_bresp,   ad_axi_rresp;
+
+apb_to_axi_lite #(.ADDR_WIDTH(16)) u_apb_to_axi_lite (
+    .pclk                    ( pl_clk                ),
+    .presetn                 ( pl_clk_reset_n        ),
+    .psel                    ( APB_M_1_psel          ),
+    .penable                 ( APB_M_1_penable       ),
+    .pwrite                  ( APB_M_1_pwrite        ),
+    .paddr                   ( APB_M_1_paddr[15:00]  ),
+    .pwdata                  ( APB_M_1_pwdata        ),
+    .prdata                  ( APB_M_1_prdata        ),
+    .pready                  ( APB_M_1_pready        ),
+    .pslverr                 ( APB_M_1_pslverr       ),
+    .m_axi_awvalid           ( ad_axi_awvalid        ),
+    .m_axi_awaddr            ( ad_axi_awaddr         ),
+    .m_axi_awprot            ( ad_axi_awprot         ),
+    .m_axi_awready           ( ad_axi_awready        ),
+    .m_axi_wvalid            ( ad_axi_wvalid         ),
+    .m_axi_wdata             ( ad_axi_wdata          ),
+    .m_axi_wstrb             ( ad_axi_wstrb          ),
+    .m_axi_wready            ( ad_axi_wready         ),
+    .m_axi_bvalid            ( ad_axi_bvalid         ),
+    .m_axi_bresp             ( ad_axi_bresp          ),
+    .m_axi_bready            ( ad_axi_bready         ),
+    .m_axi_arvalid           ( ad_axi_arvalid        ),
+    .m_axi_araddr            ( ad_axi_araddr         ),
+    .m_axi_arprot            ( ad_axi_arprot         ),
+    .m_axi_arready           ( ad_axi_arready        ),
+    .m_axi_rvalid            ( ad_axi_rvalid         ),
+    .m_axi_rdata             ( ad_axi_rdata          ),
+    .m_axi_rresp             ( ad_axi_rresp          ),
+    .m_axi_rready            ( ad_axi_rready         )
 );
 
 ad9361_top u_ad9361_top (
@@ -706,27 +725,27 @@ ad9361_top u_ad9361_top (
     .i_ps_waddr           ( s_ps_waddr         ) ,
     .i_ps_wdata           ( s_ps_wdata         ) ,
     .i_ps_we              ( s_ps_we            ) ,
-    .s_axi_aclk           ( pl_clk                  )    ,  // input           s_axi_aclk,
-    .s_axi_aresetn        ( pl_clk_reset_n          )    ,  // input           s_axi_aresetn,
-    .s_axi_awvalid        ( M06_AXI_0_awvalid       )    ,  // input           s_axi_awvalid,
-    .s_axi_awaddr         ( M06_AXI_0_awaddr[15:00] )    ,  // input   [15:0]  s_axi_awaddr,
-    .s_axi_awprot         ( M06_AXI_0_awprot        )    ,  // input   [ 2:0]  s_axi_awprot,
-    .s_axi_awready        ( M06_AXI_0_awready       )    ,  // output          s_axi_awready,
-    .s_axi_wvalid         ( M06_AXI_0_wvalid        )    ,  // input           s_axi_wvalid,
-    .s_axi_wdata          ( M06_AXI_0_wdata         )    ,  // input   [31:0]  s_axi_wdata,
-    .s_axi_wstrb          ( M06_AXI_0_wstrb         )    ,  // input   [ 3:0]  s_axi_wstrb,
-    .s_axi_wready         ( M06_AXI_0_wready        )    ,  // output          s_axi_wready,
-    .s_axi_bvalid         ( M06_AXI_0_bvalid        )    ,  // output          s_axi_bvalid,
-    .s_axi_bresp          ( M06_AXI_0_bresp         )    ,  // output  [ 1:0]  s_axi_bresp,
-    .s_axi_bready         ( M06_AXI_0_bready        )    ,  // input           s_axi_bready,
-    .s_axi_arvalid        ( M06_AXI_0_arvalid       )    ,  // input           s_axi_arvalid,
-    .s_axi_araddr         ( M06_AXI_0_araddr[15:00] )    ,  // input   [15:0]  s_axi_araddr,
-    .s_axi_arprot         ( M06_AXI_0_arprot        )    ,  // input   [ 2:0]  s_axi_arprot,
-    .s_axi_arready        ( M06_AXI_0_arready       )    ,  // output          s_axi_arready,
-    .s_axi_rvalid         ( M06_AXI_0_rvalid        )    ,  // output          s_axi_rvalid,
-    .s_axi_rdata          ( M06_AXI_0_rdata         )    ,  // output  [31:0]  s_axi_rdata,
-    .s_axi_rresp          ( M06_AXI_0_rresp         )    ,  // output  [ 1:0]  s_axi_rresp,
-    .s_axi_rready         ( M06_AXI_0_rready        )    ,  // input           s_axi_rready,
+    .s_axi_aclk           ( pl_clk                  )  ,  // input           s_axi_aclk,
+    .s_axi_aresetn        ( pl_clk_reset_n          )  ,  // input           s_axi_aresetn,
+    .s_axi_awvalid        ( ad_axi_awvalid          )  ,
+    .s_axi_awaddr         ( ad_axi_awaddr           )  ,
+    .s_axi_awprot         ( ad_axi_awprot           )  ,
+    .s_axi_awready        ( ad_axi_awready          )  ,
+    .s_axi_wvalid         ( ad_axi_wvalid           )  ,
+    .s_axi_wdata          ( ad_axi_wdata            )  ,
+    .s_axi_wstrb          ( ad_axi_wstrb            )  ,
+    .s_axi_wready         ( ad_axi_wready           )  ,
+    .s_axi_bvalid         ( ad_axi_bvalid           )  ,
+    .s_axi_bresp          ( ad_axi_bresp            )  ,
+    .s_axi_bready         ( ad_axi_bready           )  ,
+    .s_axi_arvalid        ( ad_axi_arvalid          )  ,
+    .s_axi_araddr         ( ad_axi_araddr           )  ,
+    .s_axi_arprot         ( ad_axi_arprot           )  ,
+    .s_axi_arready        ( ad_axi_arready          )  ,
+    .s_axi_rvalid         ( ad_axi_rvalid           )  ,
+    .s_axi_rdata          ( ad_axi_rdata            )  ,
+    .s_axi_rresp          ( ad_axi_rresp            )  ,
+    .s_axi_rready         ( ad_axi_rready           )  ,
     .tx_lo_valid          ( tx_lo_valid_mux        ) ,
     .tx_lo_state          ( tx_lo_state_mux        ) ,
     .tx_freq_word         ( 'd0)  ,

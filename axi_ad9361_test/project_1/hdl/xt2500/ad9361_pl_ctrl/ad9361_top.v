@@ -500,7 +500,23 @@ assign rx_clk_in   = 'd0;
 assign rx_frame_in = 'd0;
 assign rx_data_in  = 12'd0;
 
-axi_ad9361 u_axi_ad9361 (
+axi_ad9361 #(
+  .ID (0),
+  .MODE_1R1T (0),
+  .FPGA_TECHNOLOGY (1),
+  .CMOS_OR_LVDS_N (0),
+  .TDD_DISABLE (1),
+  .PPS_RECEIVER_ENABLE (0),
+  .DAC_IODELAY_ENABLE (0),
+  .DAC_DDS_DISABLE (1),
+  .DAC_IQCORRECTION_DISABLE (1),
+  .ADC_DATAFORMAT_DISABLE (1),
+  .ADC_DCFILTER_DISABLE (1),
+  .ADC_IQCORRECTION_DISABLE (1),
+  .USE_SSI_CLK (1),
+  .MIMO_ENABLE (0),
+  .DELAY_REFCLK_FREQUENCY (200)
+) u_axi_ad9361 (
   .rx_clk_in_p        ( DATA_CLK_P      ),      // input wire rx_clk_in_p
   .rx_clk_in_n        ( DATA_CLK_N      ),      // input wire rx_clk_in_n
   .rx_frame_in_p      ( RX_FRAME_P      ),      // input wire rx_frame_in_p
@@ -596,22 +612,44 @@ endgenerate
 //===================================
 // fpga debug
 //===================================
-// (* MARK_DEBUG="true" *)reg  [11:00]     d_s_rx_i0;
-// (* MARK_DEBUG="true" *)reg  [11:00]     d_s_rx_q0;
-// (* MARK_DEBUG="true" *)reg  [11:00]     d_s_rx_i1;
-// (* MARK_DEBUG="true" *)reg  [11:00]     d_s_rx_q1;
+(* MARK_DEBUG="true" *)reg  [11:00]     d_s_rx_i0;
+(* MARK_DEBUG="true" *)reg  [11:00]     d_s_rx_q0;
+(* MARK_DEBUG="true" *)reg  [11:00]     d_s_rx_i1;
+(* MARK_DEBUG="true" *)reg  [11:00]     d_s_rx_q1;
 
-// (* MARK_DEBUG="true" *)reg  [11:00]     d_s_tx_i0;
+(* MARK_DEBUG="true" *)reg  [11:00]     d_s_tx_i0;
 
-// always @(posedge clk_rx_samp ) begin
-// d_s_rx_i0 <= s_rx_i0;
-// d_s_rx_q0 <= s_rx_q0;
-// d_s_rx_i1 <= s_rx_i1;
-// d_s_rx_q1 <= s_rx_q1;
-// end
 
-// always @(posedge clk_tx_samp ) begin
-//     d_s_tx_i0 <= s_tx_i0 ;
-// end
+(* MARK_DEBUG="true" *)reg           d_adc_valid_i0    ;
+(* MARK_DEBUG="true" *)reg [15:00]   d_adc_data_i0     ;
+(* MARK_DEBUG="true" *)reg           d_adc_valid_q0    ;
+(* MARK_DEBUG="true" *)reg [15:00]   d_adc_data_q0     ;
+(* MARK_DEBUG="true" *)reg           d_adc_valid_i1    ;
+(* MARK_DEBUG="true" *)reg [15:00]   d_adc_data_i1     ;
+(* MARK_DEBUG="true" *)reg           d_adc_valid_q1    ;
+(* MARK_DEBUG="true" *)reg [15:00]   d_adc_data_q1     ;
+
+always @(posedge clk_rx_samp ) begin
+d_s_rx_i0 <= s_rx_i0;
+d_s_rx_q0 <= s_rx_q0;
+d_s_rx_i1 <= s_rx_i1;
+d_s_rx_q1 <= s_rx_q1;
+end
+
+always @(posedge l_clk ) begin
+d_adc_valid_i0 <= adc_valid_i0 ;
+d_adc_data_i0  <= adc_data_i0  ;
+d_adc_valid_q0 <= adc_valid_q0 ;
+d_adc_data_q0  <= adc_data_q0  ;
+d_adc_valid_i1 <= adc_valid_i1 ;
+d_adc_data_i1  <= adc_data_i1  ;
+d_adc_valid_q1 <= adc_valid_q1 ;
+d_adc_data_q1  <= adc_data_q1  ;
+end
+
+
+always @(posedge clk_tx_samp ) begin
+    d_s_tx_i0 <= s_tx_i0 ;
+end
     
 endmodule
