@@ -190,14 +190,11 @@ foreach xdc $scoped_xdc {
 }
 set_property target_constrs_file [get_files debug.xdc] [get_filesets constrs_1]
 
-# top.v instantiates xlink_uav. Its body is a checkpoint, not RTL.
+# top.v instantiates xlink_uav. Its body is this checkpoint, stored in the repository.
 set xlink_dcp [file join $proj_root project_1 xlink_dcp xlink_uav.dcp]
-if { [file exists $xlink_dcp] } {
-  add_files -norecurse $xlink_dcp
-  set_property USED_IN {synthesis implementation} [get_files xlink_uav.dcp]
-} else {
-  puts "WARNING: $xlink_dcp is not in the repository. Synthesis of top stops at the xlink_uav black box until that checkpoint is added."
-}
+require_files [list $xlink_dcp]
+add_files -norecurse $xlink_dcp
+set_property USED_IN {synthesis implementation} [get_files xlink_uav.dcp]
 
 set_property top top [current_fileset]
 set_property top top [get_filesets sim_1]

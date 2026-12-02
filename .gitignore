@@ -25,10 +25,11 @@ usage_statistics_webtalk.*
 # IP cache beside the project file. The .xci sources live under project_1.srcs.
 axi_ad9361_test/project_1/ip/
 
-# Compiled checkpoints and the generated PS summary
+# Compiled checkpoints and the generated PS summary.
+# xlink_uav.dcp is a design source for top.v, so it stays tracked.
 axi_ad9361_test/project_1/inf_dcp/
-axi_ad9361_test/project_1/xlink_dcp/
 axi_ad9361_test/project_1/hdl/NONE/
+!axi_ad9361_test/project_1/xlink_dcp/xlink_uav.dcp
 
 # Local backup copies
 *.ori
